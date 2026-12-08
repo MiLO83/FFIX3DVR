@@ -8,6 +8,8 @@ The experimental Windows installer includes pinned Memoria Canary, the field 3D 
 
 [Download the Canary installer prerelease](https://github.com/MiLO83/FFIX3DVR/releases/tag/v0.3.0-preview.1). Extract the entire ZIP and run `Install-FFIX3DVR.cmd` with the game and launcher closed. For another location, run `Install-FFIX3DVR.cmd -GamePath "C:\your\FINAL FANTASY IX"`. Installation enables the mod and disables automatic Memoria update checks.
 
+The runtime source is also published in the [Memoria fork](https://github.com/MiLO83/Memoria/tree/ffix3dvr), with upstream history preserved and [build instructions](https://github.com/MiLO83/Memoria/blob/ffix3dvr/FFIX3DVR/README.md). This repository continues to host the assets and installers.
+
 ## Memoria source update (2026-12-08)
 
 The experimental runtime integration has been reconstructed and compile-checked against **Memoria v2026.11.09** and the **2026-12-06 canary**. See [source preparation and verification](memoria-patch-source/README.md) and the [updated comparison](docs/memoria-stock-vs-ffix3dvr-annotated-comparison.md). The installer is an experimental prerelease; in-game validation remains pending. The separate dataset below remains available.
