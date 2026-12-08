@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/Albeoris/Memoria.git",
+  "checkedOn": "2026-12-08",
+  "historicalBaseline": "f45f81416ae99af6d712442672b6a59f2169f29e",
+  "targets": [
+    {
+      "name": "stable v2026.11.09",
+      "ref": "v2026.11.09",
+      "commit": "677c77c6928141bf2fe909df3b3446b4c194893c"
+    },
+    {
+      "name": "canary 2026-12-06",
+      "ref": "canary",
+      "commit": "8886a2339de5c2c489ed5f1bcf90efdcad92c8f5"
+    }
+  ]
+}

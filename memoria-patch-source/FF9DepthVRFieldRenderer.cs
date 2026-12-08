@@ -33,6 +33,52 @@ namespace Memoria.FF9DepthVR
         }
 
         private const String ManifestPath = "Data/FF9DepthVR/manifest.json";
+        private static Boolean? _enabled;
+
+        // Memoria loads its mod list at startup. Cache activation for this process;
+        // enable/disable FF9DepthVR in the mod manager, then restart the game.
+        // Require the named mod as well as its manifest: leftover base-game data
+        // must not activate the renderer when the mod is unchecked.
+        public static Boolean IsEnabled
+        {
+            get
+            {
+                if (_enabled.HasValue)
+                    return _enabled.Value;
+                _enabled = false;
+                try
+                {
+                    Boolean listed = false;
+                    foreach (String folder in Configuration.Mod.FolderNames)
+                    {
+                        if (String.Equals((folder ?? String.Empty).Replace('\\', '/').Trim('/'), "FF9DepthVR", StringComparison.OrdinalIgnoreCase))
+                        {
+                            listed = true;
+                            break;
+                        }
+                    }
+                    if (!listed)
+                        return false;
+                    EnsureManifestLoaded();
+                    _enabled = ScenesByMapName.Count > 0;
+                    return _enabled.Value;
+                }
+                catch (Exception ex)
+                {
+                    ScenesByMapName.Clear();
+                    Log.Message("[FF9DepthVR] Invalid manifest; renderer disabled: " + ex);
+                    return false;
+                }
+            }
+        }
+
+        public static Vector2 RemapSbsPointerPosition(Vector2 position)
+        {
+            if (SbsActive && Screen.width > 1 && position.x >= Screen.width * 0.5f)
+                position.x -= Screen.width * 0.5f;
+            return position;
+        }
+
         internal const String RootName = "FF9DepthVR_Background";
         internal const String FallbackRootName = "FF9DepthVR_FallbackBridge";
         private const Single DepthUnitScale = 32f;
@@ -79,7 +125,7 @@ namespace Memoria.FF9DepthVR
         public static Boolean ActorLookEnabled = true;
         internal static Boolean ForegroundMaskDepthWarpEnabled => true;
         public static Boolean WasSbsToggleInputHandledThisFrame => _lastSbsToggleFrame == Time.frameCount;
-        internal static Boolean SbsActive => VrCaptureEnabled || ViewMode != DepthViewMode.Depth;
+        internal static Boolean SbsActive => IsEnabled && (VrCaptureEnabled || ViewMode != DepthViewMode.Depth);
         internal static Boolean CompareEnabled => !VrCaptureEnabled && ViewMode == DepthViewMode.Compare;
         internal static Boolean MovieDebugOverlayEnabled => _movieDebugOverlayEnabled;
         internal static Boolean MoviePlateActive => _activeMoviePlate != null && _activeMoviePlate.IsActive;
@@ -126,6 +172,8 @@ namespace Memoria.FF9DepthVR
 
         public static Boolean TryHandleSbsToggleInput()
         {
+            if (!IsEnabled)
+                return false;
             Boolean actorLookHandled = TryHandleActorLookToggleInput();
             Boolean vrCaptureHandled = TryHandleVrCaptureToggleInput();
             if (!Input.GetKeyDown(KeyCode.F9) || _lastSbsToggleFrame == Time.frameCount)
@@ -884,13 +932,13 @@ namespace Memoria.FF9DepthVR
 
         internal static void ApplyActorDepthOffsets()
         {
-            if (_activeActorComposite != null)
+            if (IsEnabled && _activeActorComposite != null)
                 _activeActorComposite.ApplyActorDepthOffsets(false);
         }
 
         public static Boolean TryAdjustFieldSpsLocalPosition(global::FieldMap fieldMap, Vector3 projectedPoint, ref Vector3 localPosition)
         {
-            if (_activeActorComposite == null)
+            if (!IsEnabled || _activeActorComposite == null)
                 return false;
             return _activeActorComposite.TryAdjustProjectedLocalPosition(fieldMap, projectedPoint, ref localPosition);
         }
@@ -1044,7 +1092,7 @@ namespace Memoria.FF9DepthVR
 
         public static void TryRefresh(global::FieldMap fieldMap)
         {
-            if (fieldMap == null || fieldMap.scene == null)
+            if (fieldMap == null || fieldMap.scene == null || !IsEnabled)
                 return;
 
             try
@@ -4581,6 +4629,7 @@ namespace Memoria.FF9DepthVR
         private Texture2D _yTexture;
         private Texture2D _readableDepth;
         private RenderTexture _readbackTarget;
+        private Material _readbackMaterial;
         private Boolean _open;
         private Boolean _disposed;
         private Boolean _loggedFirstFrame;
@@ -4604,6 +4653,18 @@ namespace Memoria.FF9DepthVR
         private static extern Int32 GetYHeight(IntPtr context);
 
         [DllImport("theorawrapper")]
+        private static extern Int32 GetPicWidth(IntPtr context);
+
+        [DllImport("theorawrapper")]
+        private static extern Int32 GetPicHeight(IntPtr context);
+
+        [DllImport("theorawrapper")]
+        private static extern Int32 GetPicX(IntPtr context);
+
+        [DllImport("theorawrapper")]
+        private static extern Int32 GetPicY(IntPtr context);
+
+        [DllImport("theorawrapper")]
         private static extern IntPtr GetNativeHandle(IntPtr context, Int32 planeIndex);
 
         [DllImport("theorawrapper")]
@@ -4621,7 +4682,10 @@ namespace Memoria.FF9DepthVR
 
             _open = OpenStream(_context, _path, 0, 0, false, false, 16);
             if (!_open)
+            {
+                Dispose();
                 throw new FileLoadException("[FF9DepthVR] Failed to open depth movie stream.", _path);
+            }
         }
 
         internal Texture2D UpdateReadableDepth(Single seconds)
@@ -4636,14 +4700,31 @@ namespace Memoria.FF9DepthVR
                 return null;
 
             EnsureReadbackBuffers();
-            Graphics.Blit(_yTexture, _readbackTarget);
+            // Match MovieMaterial.CalculateUVScaleOffset exactly. The decoded
+            // plane includes codec padding (e.g. 1365 visible pixels in a 1376
+            // pixel stride). Sampling the whole plane stretches/misaligns depth.
+            // The negative Y scale also performs the native-video vertical flip;
+            // do not flip the readback a second time.
+            Vector2 scale;
+            Vector2 offset;
+            CalculatePictureUv(GetPicWidth(_context), GetPicHeight(_context),
+                GetPicX(_context), GetPicY(_context), _yTexture.width, _yTexture.height,
+                out scale, out offset);
+            _readbackMaterial.mainTextureScale = scale;
+            _readbackMaterial.mainTextureOffset = offset;
+            Graphics.Blit(_yTexture, _readbackTarget, _readbackMaterial);
             RenderTexture previous = RenderTexture.active;
-            RenderTexture.active = _readbackTarget;
-            _readableDepth.ReadPixels(new Rect(0f, 0f, ReadbackWidth, ReadbackHeight), 0, 0, false);
-            _readableDepth.Apply(false, false);
-            RenderTexture.active = previous;
-            FlipDecodedReadbackVertical(_readableDepth);
-            NormalizeAlphaDepthIfNeeded(_readableDepth);
+            try
+            {
+                RenderTexture.active = _readbackTarget;
+                _readableDepth.ReadPixels(new Rect(0f, 0f, ReadbackWidth, ReadbackHeight), 0, 0, false);
+                _readableDepth.Apply(false, false);
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+            }
+            CopyAlphaDepthToRgb(_readableDepth);
 
             if (!_loggedFirstFrame)
             {
@@ -4672,6 +4753,13 @@ namespace Memoria.FF9DepthVR
 
         private void EnsureReadbackBuffers()
         {
+            if (_readbackMaterial == null)
+            {
+                Shader shader = Shader.Find("Unlit/Texture");
+                if (shader == null)
+                    throw new InvalidOperationException("[FF9DepthVR] Missing depth readback shader.");
+                _readbackMaterial = new Material(shader);
+            }
             if (_readableDepth == null)
             {
                 _readableDepth = new Texture2D(ReadbackWidth, ReadbackHeight, TextureFormat.ARGB32, false, true);
@@ -4688,47 +4776,21 @@ namespace Memoria.FF9DepthVR
             }
         }
 
-        private static void FlipDecodedReadbackVertical(Texture2D texture)
+        internal static void CalculatePictureUv(Int32 width, Int32 height, Int32 x, Int32 y,
+            Int32 stride, Int32 planeHeight, out Vector2 scale, out Vector2 offset)
         {
-            if (texture == null || texture.width <= 0 || texture.height <= 1)
-                return;
-
-            Color32[] pixels = texture.GetPixels32();
-            Int32 width = texture.width;
-            Int32 halfHeight = texture.height / 2;
-            Color32[] row = new Color32[width];
-            for (Int32 y = 0; y < halfHeight; y++)
-            {
-                Int32 top = y * width;
-                Int32 bottom = (texture.height - 1 - y) * width;
-                Array.Copy(pixels, top, row, 0, width);
-                Array.Copy(pixels, bottom, pixels, top, width);
-                Array.Copy(row, 0, pixels, bottom, width);
-            }
-            texture.SetPixels32(pixels);
-            texture.Apply(false, false);
+            if (width <= 0 || height <= 0 || stride <= 0 || planeHeight <= 0 ||
+                x < 0 || y < 0 || x > stride - width || y > planeHeight - height)
+                throw new InvalidOperationException("[FF9DepthVR] Invalid decoded depth picture rectangle.");
+            scale = new Vector2((Single)width / stride, -(Single)height / planeHeight);
+            offset = new Vector2((Single)x / stride, (Single)(height + y) / planeHeight);
         }
 
-        private static void NormalizeAlphaDepthIfNeeded(Texture2D texture)
+        private static void CopyAlphaDepthToRgb(Texture2D texture)
         {
+            // The source is explicitly Alpha8. Read its alpha even for constant
+            // frames; RGB from an alpha-only texture is not the luminance plane.
             Color32[] pixels = texture.GetPixels32();
-            Int32 rgbMin = 255;
-            Int32 rgbMax = 0;
-            Int32 alphaMin = 255;
-            Int32 alphaMax = 0;
-            for (Int32 i = 0; i < pixels.Length; i++)
-            {
-                Color32 pixel = pixels[i];
-                Int32 rgb = Math.Max(pixel.r, Math.Max(pixel.g, pixel.b));
-                rgbMin = Math.Min(rgbMin, rgb);
-                rgbMax = Math.Max(rgbMax, rgb);
-                alphaMin = Math.Min(alphaMin, pixel.a);
-                alphaMax = Math.Max(alphaMax, pixel.a);
-            }
-
-            if (rgbMax > 2 || alphaMax - alphaMin <= 2)
-                return;
-
             for (Int32 i = 0; i < pixels.Length; i++)
             {
                 Byte depth = pixels[i].a;
@@ -4763,6 +4825,11 @@ namespace Memoria.FF9DepthVR
             {
                 UnityEngine.Object.Destroy(_readableDepth);
                 _readableDepth = null;
+            }
+            if (_readbackMaterial != null)
+            {
+                UnityEngine.Object.Destroy(_readbackMaterial);
+                _readbackMaterial = null;
             }
             if (_readbackTarget != null)
             {
@@ -5100,7 +5167,18 @@ namespace Memoria.FF9DepthVR
                 return false;
             }
 
-            Texture2D depth = _depthMovieStream.UpdateReadableDepth(_movieMaterial.PlayPosition);
+            Texture2D depth;
+            try
+            {
+                depth = _depthMovieStream.UpdateReadableDepth(_movieMaterial.PlayPosition);
+            }
+            catch (Exception ex)
+            {
+                Log.Message("[FF9DepthVR] Depth readback failed; reverting to native movie: " + ex.Message);
+                DisposeDepthMovieStream();
+                streamUnavailable = true;
+                return false;
+            }
             if (depth == null)
                 return false;
 

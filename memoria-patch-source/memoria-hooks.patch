@@ -1,0 +1,282 @@
+diff --git a/Assembly-CSharp/Assembly-CSharp.csproj b/Assembly-CSharp/Assembly-CSharp.csproj
+index 12f53c2..62fdced 100644
+--- a/Assembly-CSharp/Assembly-CSharp.csproj
++++ b/Assembly-CSharp/Assembly-CSharp.csproj
+@@ -72,6 +72,7 @@
+   </ItemGroup>
+   <ItemGroup>
+     <Compile Include="AnimationOrTween\Direction.cs" />
++    <Compile Include="Memoria\FF9DepthVR\FF9DepthVRFieldRenderer.cs" />
+     <Compile Include="AnimationOrTween\DisableCondition.cs" />
+     <Compile Include="AnimationOrTween\EnableCondition.cs" />
+     <Compile Include="AnimationOrTween\Trigger.cs" />
+diff --git a/Assembly-CSharp/Global/Field/Map/FieldMap.cs b/Assembly-CSharp/Global/Field/Map/FieldMap.cs
+index 40fd069..b938eac 100644
+--- a/Assembly-CSharp/Global/Field/Map/FieldMap.cs
++++ b/Assembly-CSharp/Global/Field/Map/FieldMap.cs
+@@ -409,6 +409,7 @@ public class FieldMap : HonoBehavior
+         this.flags |= FieldMapFlags.Unknown128;
+         this.walkMesh.ProcessBGI();
+         this.walkMesh.UpdateActiveCameraWalkmesh();
++        Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryRefresh(this);
+         SmoothCamDelay = 4;
+         SmoothCamActive = (!SmoothCamExcludeMaps.Contains(FF9StateSystem.Common.FF9.fldMapNo));
+         PlayerWindow.UpdateTitle();
+@@ -453,6 +454,7 @@ public class FieldMap : HonoBehavior
+         this.walkMesh.CreateWalkMesh();
+         this.walkMesh.CreateProjectedWalkMesh();
+         this.walkMesh.BGI_simInit();
++        Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryRefresh(this);
+         SmoothCamDelay = 6;
+         SmoothCamActive = !SmoothCamExcludeMaps.Contains(FF9StateSystem.Common.FF9.fldMapNo);
+         FPSManager.DelayMainLoop(Time.realtimeSinceStartup - loadStartTime);
+diff --git a/Assembly-CSharp/Global/MBG.cs b/Assembly-CSharp/Global/MBG.cs
+index 115ad80..8ce4d69 100644
+--- a/Assembly-CSharp/Global/MBG.cs
++++ b/Assembly-CSharp/Global/MBG.cs
+@@ -2,6 +2,7 @@ using Assets.Scripts.Common;
+ using Assets.Sources.Graphics.Movie;
+ using Memoria;
+ using Memoria.Scripts;
++using Memoria.Scenes;
+ using SimpleJSON;
+ using System;
+ using System.Collections;
+@@ -37,6 +38,11 @@ public class MBG : HonoBehavior
+         base.HonoAwake();
+         this.MBGInitialized = 1;
+         this.mbgCamera = this.cameraObject.GetComponent<Camera>();
++        if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.IsEnabled)
++        {
++            this.cameraObject.EnsureExactComponent<Memoria.FF9DepthVR.FF9DepthVRSbsUiStereo>().Initialize();
++            this.cameraObject.EnsureExactComponent<Memoria.FF9DepthVR.FF9DepthVRMovieSbsStereo>().Initialize(this.mbgCamera);
++        }
+         this.process = this.cameraObject.GetComponent<MovieMaterialProcessor>();
+         this.movieMaterial = MovieMaterial.New(this.process);
+         this.moviePlane.GetComponent<Renderer>().material = this.movieMaterial.Material;
+@@ -51,6 +57,7 @@ public class MBG : HonoBehavior
+ 
+     public override void HonoOnDestroy()
+     {
++        this.EndDepthVrMovie();
+         MBG.MarkCharacterDepth = false;
+         //QualitySettings.vSyncCount = 0;
+         this.movieMaterial.Destroy();
+@@ -217,6 +224,11 @@ public class MBG : HonoBehavior
+         FPSManager.SetTargetFPS(Mathf.RoundToInt((Single)this.movieMaterial.FPS));
+         PlayerWindow.Instance.SetTitle($"FMV: {this.movieMaterial.movieKey} | Map: {FF9StateSystem.Common.FF9.fldMapNo} ({FF9StateSystem.Common.FF9.mapNameStr}) | Index/Counter: {PersistenSingleton<EventEngine>.Instance.eBin.getVarManually(EBin.MAP_INDEX_SVR)}/{PersistenSingleton<EventEngine>.Instance.eBin.getVarManually(EBin.SC_COUNTER_SVR)} | Loc: {FF9StateSystem.Common.FF9.fldLocNo}");
+         this.movieMaterial.Play();
++        if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.IsEnabled)
++        {
++            this.depthVrFieldMap = this.currentFieldMap != null ? this.currentFieldMap : UnityEngine.Object.FindObjectOfType<FieldMap>();
++            Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.BeginMoviePlate(this.depthVrFieldMap, this.movieMaterial, this.moviePlane, this.mbgCamera);
++        }
+     }
+ 
+     public void Pause(Boolean doPause)
+@@ -310,6 +322,7 @@ public class MBG : HonoBehavior
+         vib.VIB_actuatorReset(0);
+         this.movieMaterial.Transparency = 0f;
+         this.movieMaterial.Stop();
++        this.EndDepthVrMovie();
+         this.mbgCamera.depth = -4096f;
+         this.MBGInitialized--;
+         MBG.MarkCharacterDepth = false;
+@@ -375,6 +388,7 @@ public class MBG : HonoBehavior
+                             Material material = materials[j];
+                             if (skinnedMeshRenderer.material.shader != this.shader)
+                             {
++                                this.RememberDepthVrMaterial(skinnedMeshRenderer.material);
+                                 skinnedMeshRenderer.material.shader = this.shader;
+                                 skinnedMeshRenderer.material.renderQueue = this.renderQueue;
+                             }
+@@ -694,6 +708,7 @@ public class MBG : HonoBehavior
+                         for (Int32 j = 0; j < (Int32)materials.Length; j++)
+                         {
+                             Material material = materials[j];
++                            this.RememberDepthVrMaterial(material);
+                             material.renderQueue = this.renderQueue;
+                         }
+                     }
+@@ -963,6 +978,31 @@ public class MBG : HonoBehavior
+ 
+     public GameObject moviePlane;
+ 
++
++    private FieldMap depthVrFieldMap;
++    private readonly Dictionary<Material, KeyValuePair<Shader, Int32>> depthVrMaterials = new Dictionary<Material, KeyValuePair<Shader, Int32>>();
++
++    private void RememberDepthVrMaterial(Material material)
++    {
++        if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.IsEnabled && material != null && !this.depthVrMaterials.ContainsKey(material))
++            this.depthVrMaterials.Add(material, new KeyValuePair<Shader, Int32>(material.shader, material.renderQueue));
++    }
++
++    private void EndDepthVrMovie()
++    {
++        if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.IsEnabled)
++            Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.EndFieldMoviePlate(this.depthVrFieldMap);
++        this.depthVrFieldMap = null;
++        foreach (KeyValuePair<Material, KeyValuePair<Shader, Int32>> entry in this.depthVrMaterials)
++        {
++            if (entry.Key == null)
++                continue;
++            entry.Key.shader = entry.Value.Key;
++            entry.Key.renderQueue = entry.Value.Value;
++        }
++        this.depthVrMaterials.Clear();
++    }
++
+     public GameObject cameraObject;
+ 
+     private Camera mbgCamera;
+diff --git a/Assembly-CSharp/Global/Model/Button/ModelButton.cs b/Assembly-CSharp/Global/Model/Button/ModelButton.cs
+index 94ae37c..74c4102 100644
+--- a/Assembly-CSharp/Global/Model/Button/ModelButton.cs
++++ b/Assembly-CSharp/Global/Model/Button/ModelButton.cs
+@@ -35,9 +35,13 @@ public class ModelButton : MonoBehaviour
+                 this.lastWorldMatrix = this.worldCam.worldToCameraMatrix;
+                 this.worldBottomPos = this.target.position;
+                 this.worldTopPos = this.worldBottomPos + new Vector3(0f, this.height, 0f);
+-                Vector3 position = this.worldCam.WorldToScreenPoint(this.worldTopPos);
++                Vector3 position;
++                if (!Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryWorldToSbsUiScreenPoint(this.worldCam, this.worldTopPos, out position))
++                    position = this.worldCam.WorldToScreenPoint(this.worldTopPos);
+                 Vector3 vector = this.uiCam.ScreenToWorldPoint(position);
+-                Vector3 position2 = this.worldCam.WorldToScreenPoint(this.worldBottomPos);
++                Vector3 position2;
++                if (!Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryWorldToSbsUiScreenPoint(this.worldCam, this.worldBottomPos, out position2))
++                    position2 = this.worldCam.WorldToScreenPoint(this.worldBottomPos);
+                 Vector3 vector2 = this.uiCam.ScreenToWorldPoint(position2);
+                 Single num = vector.y - vector2.y;
+                 Single num2 = num * this.width / this.height;
+diff --git a/Assembly-CSharp/Global/SPS/SPSEffect.cs b/Assembly-CSharp/Global/SPS/SPSEffect.cs
+index 575680e..4332eaf 100644
+--- a/Assembly-CSharp/Global/SPS/SPSEffect.cs
++++ b/Assembly-CSharp/Global/SPS/SPSEffect.cs
+@@ -300,8 +300,10 @@ public class SPSEffect : MonoBehaviour
+             scalef *= currentBgCamera.GetViewDistance() / localPos.z;
+             if (localPos.z < 0f)
+                 isBehindCamera = true;
++            Vector3 projectedPos = localPos;
+             localPos.z /= 4f;
+             localPos.z += currentBgCamera.depthOffset;
++            Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryAdjustFieldSpsLocalPosition(this.fieldMap, projectedPos, ref localPos);
+             base.transform.localPosition = new Vector3(localPos.x, localPos.y, localPos.z + this.depthOffset);
+             base.transform.localScale = new Vector3(scalef, -scalef, 1f);
+             base.transform.localRotation = Quaternion.Euler(this.rot.x, this.rot.y, -this.rot.z);
+diff --git a/Assembly-CSharp/Global/UI/UICamera.cs b/Assembly-CSharp/Global/UI/UICamera.cs
+index 7bcff2d..bf74e7b 100644
+--- a/Assembly-CSharp/Global/UI/UICamera.cs
++++ b/Assembly-CSharp/Global/UI/UICamera.cs
+@@ -1046,7 +1046,7 @@ public class UICamera : MonoBehaviour
+     {
+         UICamera.mWidth = Screen.width;
+         UICamera.mHeight = Screen.height;
+-        UICamera.mMouse[0].pos = UnityXInput.Input.mousePosition;
++        UICamera.mMouse[0].pos = Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.RemapSbsPointerPosition(UnityXInput.Input.mousePosition);
+         for (Int32 i = 1; i < 3; i++)
+         {
+             UICamera.mMouse[i].pos = UICamera.mMouse[0].pos;
+@@ -1184,7 +1184,7 @@ public class UICamera : MonoBehaviour
+         if (UICamera.currentScheme == UICamera.ControlScheme.Touch)
+             return;
+         UICamera.currentTouch = UICamera.mMouse[0];
+-        Vector2 mousePosition = UnityXInput.Input.mousePosition;
++        Vector2 mousePosition = Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.RemapSbsPointerPosition(UnityXInput.Input.mousePosition);
+         if (UICamera.currentTouch.ignoreDelta == 0)
+         {
+             UICamera.currentTouch.delta = mousePosition - UICamera.currentTouch.pos;
+@@ -1291,7 +1291,7 @@ public class UICamera : MonoBehaviour
+                 UnityEngine.Touch touch = UnityXInput.Input.GetTouch(i);
+                 phase = touch.phase;
+                 fingerId = touch.fingerId;
+-                position = touch.position;
++                position = Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.RemapSbsPointerPosition(touch.position);
+                 tapCount = touch.tapCount;
+             }
+             else
+@@ -1368,7 +1368,7 @@ public class UICamera : MonoBehaviour
+                 UICamera.currentTouch.pressTime = RealTime.time;
+                 UICamera.activeTouches.Add(UICamera.currentTouch);
+             }
+-            Vector2 mousePosition = UnityXInput.Input.mousePosition;
++            Vector2 mousePosition = Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.RemapSbsPointerPosition(UnityXInput.Input.mousePosition);
+             UICamera.currentTouch.delta = mousePosition - UICamera.currentTouch.pos;
+             UICamera.currentTouch.pos = mousePosition;
+             UICamera.Raycast(UICamera.currentTouch);
+diff --git a/Assembly-CSharp/Global/UI/UIFollowTarget.cs b/Assembly-CSharp/Global/UI/UIFollowTarget.cs
+index 77b5da0..8edded8 100644
+--- a/Assembly-CSharp/Global/UI/UIFollowTarget.cs
++++ b/Assembly-CSharp/Global/UI/UIFollowTarget.cs
+@@ -28,7 +28,9 @@ public class UIFollowTarget : MonoBehaviour
+             if (this.target.gameObject.activeInHierarchy)
+                 this.lastPosition = this.target.position;
+             this.lastWorldMatrix = this.worldCam.worldToCameraMatrix;
+-            Vector3 screenPos = this.worldCam.WorldToScreenPoint(this.lastPosition + this.targetTransformOffset);
++            Vector3 screenPos;
++            if (!Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryWorldToSbsUiScreenPoint(this.worldCam, this.lastPosition + this.targetTransformOffset, out screenPos))
++                screenPos = this.worldCam.WorldToScreenPoint(this.lastPosition + this.targetTransformOffset);
+             if (this.clampToScreen)
+             {
+                 Single cameraMinX = (Screen.width - this.worldCam.pixelWidth) / 2f;
+diff --git a/Assembly-CSharp/Global/UI/UIKey/UIKeyTrigger.cs b/Assembly-CSharp/Global/UI/UIKey/UIKeyTrigger.cs
+index 5e0568e..02803e0 100644
+--- a/Assembly-CSharp/Global/UI/UIKey/UIKeyTrigger.cs
++++ b/Assembly-CSharp/Global/UI/UIKey/UIKeyTrigger.cs
+@@ -130,6 +130,9 @@ public class UIKeyTrigger : MonoBehaviour
+         try
+         {
+             GameLoopManager.RaiseUpdateEvent();
++            Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.TryHandleSbsToggleInput();
++            if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.WasSbsToggleInputHandledThisFrame)
++                TurboKey = false;
+ 
+             if (UnityXInput.Input.GetAxis("Mouse X") < 1.0 / 1000.0 && UnityXInput.Input.GetAxis("Mouse Y") < 1.0 / 1000.0)
+             {
+@@ -353,7 +356,7 @@ public class UIKeyTrigger : MonoBehaviour
+             return;
+         }
+ 
+-        if ((UnityXInput.Input.GetKeyDown(KeyCode.F9) || IsStickCheatTriggered("TurboDialog")) && Configuration.Control.TurboDialog)
++        if ((UnityXInput.Input.GetKeyDown(KeyCode.F9) || IsStickCheatTriggered("TurboDialog")) && Configuration.Control.TurboDialog && !Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.WasSbsToggleInputHandledThisFrame)
+             TurboKey = !TurboKey;
+     }
+ 
+diff --git a/Assembly-CSharp/Global/UI/UIManager.cs b/Assembly-CSharp/Global/UI/UIManager.cs
+index ffac460..c149abe 100644
+--- a/Assembly-CSharp/Global/UI/UIManager.cs
++++ b/Assembly-CSharp/Global/UI/UIManager.cs
+@@ -192,6 +192,8 @@ public class UIManager : PersistenSingleton<UIManager>
+     private void Start()
+     {
+         this.InitFadeTexture();
++        if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.IsEnabled)
++            base.gameObject.EnsureExactComponent<Memoria.FF9DepthVR.FF9DepthVRSbsUiStereo>().Initialize();
+         OverlayCanvas instance = PersistenSingleton<OverlayCanvas>.Instance;
+         this.fastTrophy = GameObject.Find("UI Root/Submenu Container/Fast Trophy");
+         SceneDirector.GetDefaultFadeInTransition();
+@@ -328,6 +330,11 @@ public class UIManager : PersistenSingleton<UIManager>
+             cameraObject.EnsureExactComponent<PSXCameraAspect>();
+         }
+         this.battleCamera = cameraObject.GetComponent<Camera>();
++        if (Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.IsEnabled)
++        {
++            cameraObject.EnsureExactComponent<Memoria.FF9DepthVR.FF9DepthVRBattleStereo>();
++            cameraObject.EnsureExactComponent<Memoria.FF9DepthVR.FF9DepthVRSbsUiStereo>().Initialize();
++        }
+     }
+ 
+     public void AnchorToUIRoot(GameObject go)
+diff --git a/Assembly-CSharp/Memoria/Application/SmoothFrameUpdater_Field.cs b/Assembly-CSharp/Memoria/Application/SmoothFrameUpdater_Field.cs
+index c5f448a..979b34c 100644
+--- a/Assembly-CSharp/Memoria/Application/SmoothFrameUpdater_Field.cs
++++ b/Assembly-CSharp/Memoria/Application/SmoothFrameUpdater_Field.cs
+@@ -208,6 +208,7 @@ namespace Memoria
+                 if (mainCamera != null && (_cameraPosActual - _cameraPosPrevious).sqrMagnitude < CameraSmoothMovementMaxSqr)
+                     mainCamera.transform.position = Vector3.Lerp(_cameraPosPrevious, _cameraPosActual, smoothFactor);
+             }
++            Memoria.FF9DepthVR.FF9DepthVRFieldRenderer.ApplyActorDepthOffsets();
+         }
+ 
+         public static void ResetState()

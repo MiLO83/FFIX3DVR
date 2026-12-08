@@ -77,7 +77,9 @@ def ffprobe_movie(path: Path) -> dict:
     duration = float(stream.get("duration") or 0)
     decoded_frames = stream.get("nb_read_frames") or stream.get("nb_frames")
     expected_frames = int(decoded_frames) if decoded_frames and decoded_frames != "N/A" else None
-    if expected_frames is None and duration:
+    # Decoded packet count excludes held frames in these Theora movies. Use
+    # presentation duration so depth retains the original playback timeline.
+    if duration:
         expected_frames = int(round(duration * float(fps)))
     return {
         "width": int(stream["width"]),
@@ -97,7 +99,7 @@ def movie_sources(ids: list[str]) -> list[Path]:
     return [path for path in movies if path.stem.lower() in requested]
 
 
-def extract_color_frames(movie: Path, color_dir: Path, expected_frames: int | None, force: bool, frame_limit: int) -> int:
+def extract_color_frames(movie: Path, color_dir: Path, expected_frames: int | None, force: bool, frame_limit: int, fps: str) -> int:
     color_dir.mkdir(parents=True, exist_ok=True)
     existing = sorted(color_dir.glob("frame_*.png"))
     target_frames = frame_limit if frame_limit > 0 else expected_frames
@@ -107,12 +109,17 @@ def extract_color_frames(movie: Path, color_dir: Path, expected_frames: int | No
     for path in existing:
         path.unlink()
 
-    command = ["ffmpeg", "-hide_banner", "-y", "-i", str(movie), "-vsync", "0"]
-    if frame_limit > 0:
-        command.extend(["-frames:v", str(frame_limit)])
+    if not target_frames or target_frames <= 0:
+        raise ValueError("A known presentation frame count is required for synchronized FMV depth.")
+    command = ["ffmpeg", "-hide_banner", "-y", "-i", str(movie),
+               "-vf", f"fps={fps},tpad=stop_mode=clone:stop=-1",
+               "-frames:v", str(target_frames)]
     command.append(str(color_dir / "frame_%06d.png"))
     run(command)
-    return len(list(color_dir.glob("frame_*.png")))
+    actual = len(list(color_dir.glob("frame_*.png")))
+    if actual != target_frames:
+        raise ValueError(f"Extracted {actual} frames, expected {target_frames} for {movie}")
+    return actual
 
 
 def make_prompt(input_name: str, prefix: str, ckpt_name: str, resolution: int) -> dict:
@@ -177,6 +184,8 @@ def run_depth_frame(frame: Path, depth_path: Path, movie_key: str, ckpt_name: st
 
 def encode_depth_video(depth_dir: Path, output: Path, fps: str, force: bool) -> None:
     if output.exists() and not force:
+        run(["ffmpeg", "-hide_banner", "-v", "error", "-xerror", "-err_detect", "explode",
+             "-i", str(output), "-an", "-f", "null", "-"])
         return
     output.parent.mkdir(parents=True, exist_ok=True)
     run(
@@ -200,6 +209,10 @@ def encode_depth_video(depth_dir: Path, output: Path, fps: str, force: bool) -> 
             str(output),
         ]
     )
+    # Some Windows libtheora encoder builds can emit damaged video while
+    # returning success. Do not accept such a stream into a new depth package.
+    run(["ffmpeg", "-hide_banner", "-v", "error", "-xerror", "-err_detect", "explode",
+         "-i", str(output), "-an", "-f", "null", "-"])
 
 
 def process_movie(movie: Path, args: argparse.Namespace) -> dict:
@@ -239,7 +252,7 @@ def process_movie(movie: Path, args: argparse.Namespace) -> dict:
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
-    frame_count = extract_color_frames(movie, color_dir, spec["expectedFrames"], args.force_extract, args.frame_limit)
+    frame_count = extract_color_frames(movie, color_dir, spec["expectedFrames"], args.force_extract, args.frame_limit, spec["fps"])
     frames = sorted(color_dir.glob("frame_*.png"))
     done = 0
     failed = 0

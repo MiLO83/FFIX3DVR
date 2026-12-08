@@ -6,6 +6,22 @@ FFIX3DVR is a depth-map dataset and experimental 3D/VR research project for Fina
 
 The current public handoff is **data only**: generated field and FMV depth assets plus camera/walkmesh metadata. The previous Memoria runtime mod/engine patch experiment is paused because the SBS/field/FMV renderer is not stable enough to recommend as a public gameplay install.
 
+## Memoria source update (2026-12-08)
+
+The experimental runtime integration has been reconstructed and compile-checked against **Memoria v2026.11.09** and the **2026-12-06 canary**. See [source preparation and verification](memoria-patch-source/README.md) and the [updated comparison](docs/memoria-stock-vs-ffix3dvr-annotated-comparison.md). This is a source compatibility update, not a gameplay-validated runtime release; the public dataset below remains data only.
+
+The runtime hooks now activate only when **FF9DepthVR is enabled in Memoria's mod list and a valid depth manifest is available**. Disable the mod and restart to use stock rendering and controls. Assets stay in the normal `FF9DepthVR/StreamingAssets/Data/FF9DepthVR/` mod folder. The engine hooks still require a custom Memoria build; stock Memoria does not expose all the required rendering hooks to script DLL mods.
+
+The historical `runtime-patch/*.ips` files are **not** updates for these Memoria versions. Do not use them to install this source update.
+
+## Installer candidate and FMV release hold
+
+A Windows installer candidate now bundles all **674 field depth maps**, camera/walkmesh metadata, and **60 FMV depth streams**. It bootstraps pinned official Memoria v2026.11.09 for a recognized stock game, applies a hash-checked runtime delta, enables FF9DepthVR, preserves other mod settings, and turns automatic Memoria version checks off. Existing runtime/config/mod files are backed up, with rollback on installation failure. Installer sources are in `installer/`; the package builder is `tools/package_installer.py`.
+
+**The runtime release is on hold after the December 8 FMV check.** Representative native-decoded FMV depth pictures contain block corruption. Correct orientation, successful decoding, and matching durations do not establish usable depth images. The picture-area sampling now crops codec padding and performs the same single vertical flip as Memoria's color-video path; alpha-only luminance conversion is explicit. Separately, lossless timeline repair restores 262 omitted held frames across 10 streams. This repairs timing, not image corruption. The [validation report](docs/fmv-validation-2026-12-08.json) records all 60 streams and explicitly withholds visual approval.
+
+No installer candidate should be promoted to a verified runtime release until clean FMV depth frames can be rebuilt, or a field-only release with native FMV fallback is deliberately selected. Generated candidates remain local under ignored `dist/`; they are not a new GitHub runtime release.
+
 ## Current Public Package
 
 Download the current depth-map dataset from GitHub Releases:
@@ -109,3 +125,8 @@ The SHA256 hash should match:
 
 - Project creator and testing: MiLO83.
 - AI coding collaborator: Cody.
+
+
+## Local project attribution
+
+See [Project credits](PROJECT-CREDITS.md) for M(y/i)les Cameron Johnston (MiLO83)’s project-specific contribution and the distinction from upstream work.

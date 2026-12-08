@@ -2,6 +2,20 @@
 
 This document explains what the FFIX3DVR alpha changes relative to a stock Memoria source tree, why each hook exists, and how the added runtime renderer works. It is written for manual review and for answering the common question: "Is this a Memoria mod, an upstream Memoria change, or a patched game assembly?"
 
+## December 2026 update
+
+The historical analysis below describes the earlier experiment. The current executable source diff is [memoria-hooks.patch](../memoria-patch-source/memoria-hooks.patch), with exact revisions in [upstream.json](../memoria-patch-source/upstream.json) and reproducible commands in [the source README](../memoria-patch-source/README.md).
+
+The integration now targets stable `677c77c` (`v2026.11.09`) and canary `8886a23` (December 6). Both pass managed compilation using local FFIX references. From historical baseline `f45f814` to stable, four of the nine hook-bearing files changed upstream: FieldMap (event/model API renames and title updates), MBG (window-title updates), UIKeyTrigger (including controller shortcuts), and UIManager (menu event dispatch). The other five hook-bearing files were unchanged. These nine files are also unchanged between the two reviewed December targets; unrelated upstream changes remain intact.
+
+The reconstructed diff adds the renderer compile entry and hooks in the same nine engine files. It preserves the newer `IsStickCheatTriggered("TurboDialog")` path while preventing a consumed F9 from toggling turbo. Both top and bottom model-button projection points use the SBS projection helper. Mouse initialization, ongoing mouse sampling, and touch sampling share the same pointer remap. Movie cleanup restores saved shader/queue state on stop and destruction.
+
+All runtime behavior is now gated by `FF9DepthVR` membership in Memoria's enabled mod list plus a valid scene manifest. Disable the mod and restart for stock behavior; the engine-hook code may remain compiled in. A missing/invalid pack never enables stereo or claims the stock hotkeys. This supports a normal mod toggle but does not make the renderer loadable as a stock Memoria script DLL.
+
+A local installer candidate now generates a new IPS delta against the exact official stable runtime. Public runtime publication is held following the FMV visual audit; see the root README and `fmv-validation-2026-12-08.json`. The old patches retain their historical hashes and must not be treated as compatible with current Memoria. Full gameplay validation remains pending.
+
+---
+
 ## Scope And Source References
 
 Reference points used for this comparison:

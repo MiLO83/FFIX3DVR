@@ -1,0 +1,1028 @@
+{
+  "decoder": "libtheoradec",
+  "streams": [
+    {
+      "frames": 739,
+      "insertedHolds": 39,
+      "repaired": true,
+      "movie": "FMV000",
+      "sha256": "69bbb33f9d5f251a4b042439826e0774dd85e2a9994815747692f061262f43e5",
+      "sourceSha256": "6165a1f051d10b46e5ee53f3fb0c3f8d788949f69fe059a1f49315267f6615aa",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1805,
+      "insertedHolds": 22,
+      "repaired": true,
+      "movie": "FMV001",
+      "sha256": "95576b1d22287752376c80d14d7daa9d66c454b66ed3be9acb99b81f29cf2d57",
+      "sourceSha256": "b344ff8248d3a22a9c8d9d0c1166ed03234a774e4bf2e93063b7fe62732a9693",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1048,
+      "insertedHolds": 74,
+      "repaired": true,
+      "movie": "FMV002",
+      "sha256": "7920c17090a68540c96b8d60268f6a5760551d631a125dc0f645d01d1c89abec",
+      "sourceSha256": "eb1c88b9f923276ae3194f2f9facbf8994618aa74b754a3d2f6e4fa446be31e5",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1254,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV003",
+      "sha256": "23e1422abb884592f2c00069e37bae975d74d83b1509357f48adbf88673d55b5",
+      "sourceSha256": "8d020cffff515bb0fd45e7ef9505eef8e23d13e0e30124528bcb4c0bafca2929",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 673,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV004",
+      "sha256": "2a8ecb15cb3edccb4583d1c30f806ec05bf84fb28bb212daa65d7cbe60a96fa7",
+      "sourceSha256": "daa5676a1a0238b4a7efa207e2eb2e8c1c00f2d00207880cd1bcbcd6e94d6a3a",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1002,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV005",
+      "sha256": "af5dd05ac9d95097eb3a332d3bd75a3c70926c81e3fbcfae6d864d044f7c9c0b",
+      "sourceSha256": "aad2aa699cb878e1f282d80691b697b8b14537219fba57996bd61322733a2a21",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 894,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV006A",
+      "sha256": "60cfb982af12971207169904dcabe0bf8004c2f6989c08890af109c1046715d4",
+      "sourceSha256": "82143fa5693922da9b8c55169c36845d10feaac66410a7f607ac5df88cf6648c",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 264,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV006B",
+      "sha256": "90257afacb551ae62190f2b4dfd8d0cd58797e485dc10c77ae17441ebc9bd952",
+      "sourceSha256": "7b43952b27644e9c1ae8c4a51c3537a4251846a42740a673d4c19426903d5737",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1135,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV008",
+      "sha256": "5120b796949d2cce20225342f1a139f140719d3c4d3dad10597b2ab71025a74f",
+      "sourceSha256": "d44a5603f175ac07b4ca11d641a6331d6d2bca1d63066ff67e9f58a1dadad4d4",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 240,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV011",
+      "sha256": "eefa9257f70995b39afe94c2927531261f073d3064ebc2b8a57bcf6574349846",
+      "sourceSha256": "1b23903e6b9bce605de92ac36ec0bce82ad7bca9dc5f81756a3fb004a47e93ce",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 672,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV012",
+      "sha256": "4dbb9cb13dc1d22031f081ca2536326c41498430b51f33a1d5183182718a8499",
+      "sourceSha256": "01f951c2739611db92782e00a55ecfdc404ebfb884a8695f240b771dc44e2c4c",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1125,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV013",
+      "sha256": "2f1f787790082987d495da30e50ff7ae004fcdc876907679a764f4a09fbe11db",
+      "sourceSha256": "b8591e065e645746140a248194dd642ff054ef3eef3a0609f763cfdc09030534",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 657,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV015",
+      "sha256": "1b4cd235ace7237392881eb4aab33bae75dfc8acb55bdd02b9146fe223ee213e",
+      "sourceSha256": "c50194a4e880cbc97a646f207a9ae9da9816bbdbcf3f2c0ec4256f28ff9e7f24",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 645,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV016",
+      "sha256": "251519061510c070521d480b6d35553d951016bbbc1df9235f4fb19115771083",
+      "sourceSha256": "1465bf7d5c447a0b8f77b14e5ed5674cc31f7d63ac83a464d6699db34e6ce293",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 945,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV017",
+      "sha256": "f9e548a61866fd30f2c31fd12766f17c997a3fd1c65f3e9d77ad04f34546c667",
+      "sourceSha256": "f251dca659937c137335a2547fbfc2bb974a3f7e48492e97264e0a20b7aec497",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 471,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV019",
+      "sha256": "c6c9fb58f627bb31c3e11ae6acf72111ce450ff640ac7ea0211157ec023edf29",
+      "sourceSha256": "2d1daa3d48b6b5258a67ad3366d093db7ebb82953f68f18939713395e90f5e82",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 855,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV021",
+      "sha256": "9d16f03f64a286927294b1c9bc221f944e20c7eec262467e55afc9329ef3efbc",
+      "sourceSha256": "e04b4a6ab0a0724323655549d5bf6b39e2a505e7cf519957714da972982b492e",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 877,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV023",
+      "sha256": "4250e93541bc2fad6b0e3d97f48a6f220114f72384c53544eee639f0bd9af530",
+      "sourceSha256": "9ad199301c2c720db4a0856cf8312f8d3dea72613fdcca52273f2ce71824fec1",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 919,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV024",
+      "sha256": "b4d4d87a8ecadd6c4529497bf738516ce976891c33d24e7a4f4ac2bfa49742a3",
+      "sourceSha256": "99a98fec7505385db630eebfbe30f7eab28ffed89d74123116ae158ad1bf44da",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 594,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV027",
+      "sha256": "e0ac4c27e26a6c57dcdf8463ede0f7263b2fb5d1f5786eaaffcc3eb335cc249c",
+      "sourceSha256": "ecf24e14940b1311a2056ae346b65f24f06930674e4401eff64635c744cfa68d",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 684,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV029",
+      "sha256": "93f8881e31a65ac9e3406f69888de89debc78abc6f5503fcd746dcd2bcf810c7",
+      "sourceSha256": "d3b9047b7677903a03a2b3fe3fb1c989b069ce4e5c7ab97d888d964a0f262786",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 798,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV031",
+      "sha256": "91ed4a3aac9d37f9a4458c287abe7796ae8e7ba060b858b6be889d5c9e0debdf",
+      "sourceSha256": "dfef0f19b94a6b0fc86654ac4cb33f34debfc1c3f33fb96052bc068e8eeca8be",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 957,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV032",
+      "sha256": "24f2759b22190edaaa150339b706603df098c92439e26feb0a46f921c5eb8815",
+      "sourceSha256": "785cecd7030af083b4fcad229327b9665ecdf08bde259febce7d0c1ae140acaf",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 570,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV033",
+      "sha256": "1829a4310f649f18740a6e798a74ed0b7290eb203a1f2e89666f8f6dc054f969",
+      "sourceSha256": "18745f9c91220eddc82409e455520c216c273205bef1aee03fd06676f080ef39",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 450,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV034",
+      "sha256": "4e0233e0734be93bff846daa723ff162b763c4d4770cbe83212651a7be4cd846",
+      "sourceSha256": "f314156cf4ab70552aeb04c0075b645c36b078ab82f6f48daca6cc0bf91e3079",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 489,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV035",
+      "sha256": "9c17ba439d37945a14a18b6d5dc163bec6cf6451c47b0a6584c884ac5adb1d9c",
+      "sourceSha256": "0eb232acaba91996356a91699c3739ac20b4b02a4c7d09d3922e4f910f06e7ba",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1033,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV036",
+      "sha256": "1ff378d6217f475b014f8630db38da559c73594c414cd8b701b004251aeb4782",
+      "sourceSha256": "be4c02cc6383d56022f584b1a0ef7e9ca865d8a1024b1c8ff2f7cdaedaa6460c",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 364,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV038",
+      "sha256": "faa47ede70cdbe4dd44dd97c82e5c33a35fb9f5af347592b907bdb738348cc47",
+      "sourceSha256": "201ba1651396913205602ed6f7cc98b92648d566ea9ab6a7bbadb54942d950a0",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1219,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV039",
+      "sha256": "1c0876191c9247485df74f01bf00dc2016e73c230e997d3cd9ad41681833ba51",
+      "sourceSha256": "a23f183db39f2ea2204ee78c328306c507d8f6381539298d1bba371be5fb8fe4",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 264,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV040",
+      "sha256": "fd13b952ed62699e4f9f5b15f80a76a9f3f13f2b5127846959257755b8b28f72",
+      "sourceSha256": "ce056751f85f0b7483b559a1a4e6b6eb45cb386984ff6248ede4e8140d406556",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1054,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV042",
+      "sha256": "cb4d0b5d83a13177972a3378a890d9eb97fddfb2b9eaab849ef0f97f1fd4fa30",
+      "sourceSha256": "1ea53929bf4a25ec63fc9e12c6d09c8ecb7c7908ac9cd0aa720694c203bba224",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 672,
+      "insertedHolds": 2,
+      "repaired": true,
+      "movie": "FMV045",
+      "sha256": "3291db019abfed6f0234014563634d5f4b9aab476f0e39fc813f5ade6783711d",
+      "sourceSha256": "a74d8302b5c1897c000c1b44d19298c738524fa9f8cc7f0cd6df68b370023fc6",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 625,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV046",
+      "sha256": "86515ea4dc8573c9de84ed274794ad453c39db2780ca892cd0c41114b9193e9f",
+      "sourceSha256": "925da263dbec29c1b9337758addde7d02477799d280a73feaeb4c799224c6f26",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 853,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV052",
+      "sha256": "9a0c2d0822b1d156279ebb2ed4a961e67a8ec482292697f9c4ea4878a6b36260",
+      "sourceSha256": "44527673f09a4a533eadbc0d81b5c84d10a5decf2244fe324481d48d926195b0",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 760,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV053",
+      "sha256": "93326f67ae6f0dc4846740208d09fd144ce190609bec538d3cc9d1b7e0a9b525",
+      "sourceSha256": "56e92aea56f975ea61048aa81a5279049e5833489b4377578e69bd3736428198",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 827,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV055A",
+      "sha256": "a33c3effd36f63ee9a38293ade5bc087b2dbb25286a7c44cb7bcc6421addad03",
+      "sourceSha256": "5612412227f4b53a2ae9542e1ff9ff3c1b1f3ebc054e3f32e3141a35bd8c7691",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 355,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV055B",
+      "sha256": "99242aa2d7c11a49511732d2881ef64ab1acdaaad95b0ebc543ccae58b071fd8",
+      "sourceSha256": "958111bdc64bdba4f573be9f6e3084cb91abbace13d6ac8c9413dca020829d3c",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 252,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV055C",
+      "sha256": "f53e9b5b5ab1524f22a632b6772712efac5ebdec52a5b00d731e64d3cec5f425",
+      "sourceSha256": "970f714959e2d424ff3f34bd313e888cf95f0617c35c43ba6a7d3685b9d2c172",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 240,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV055D",
+      "sha256": "e091116182e1d9ec21331d0f5c59f97040ce558fa9d4588ba69d6ae808936663",
+      "sourceSha256": "0661860fe3a055dac81bc79de93fe4eb93a3447719d06105a6e3a3fc774987c7",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 570,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV056",
+      "sha256": "a5cd541ea9d63edafdb6630edf12f8bf3a4f1f357cf896f2d56e574b564bd22e",
+      "sourceSha256": "3bcace4dd0ceee24f6944ef664eb6eb6c0c1207ad92c4067bc343231b5395011",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1798,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "FMV059",
+      "sha256": "3b7d838968bad1de4a9d7f7fac8f69aadbed3b14039d1a6a620d41be07318a70",
+      "sourceSha256": "a2c5f98f4ed735be8597e69d0f2a5d457d75a1096b5073d54cb3f3f2e777c06d",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 6776,
+      "insertedHolds": 31,
+      "repaired": true,
+      "movie": "FMV060",
+      "sha256": "53fe77b30b980981ad02f7ed61a832719e2996629ffeb8bba1917d9bdd8db77d",
+      "sourceSha256": "6d5b71564a54ca2e41ddc709c9eb5127ec3033894e642e767b69d2b73f3c9d51",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 180,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg101",
+      "sha256": "72975ae27760fee69e69d2163c8c67a52bcd11e59c926c58975cafcdbc73f345",
+      "sourceSha256": "4bdc207ce5559651a84b20ffd4dcd286f11afe7ceff806bcb889fef3374601a8",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 334,
+      "insertedHolds": 57,
+      "repaired": true,
+      "movie": "mbg102",
+      "sha256": "433015d34b5cf8908239fa795a34a99141dcb9cb343062572f6528b52467ee0c",
+      "sourceSha256": "75ab68e0edcb93c8f616c7baf75980b84540d7dbae47b93bd5ecae15f2885c2a",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 210,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg103",
+      "sha256": "009ea055d2d09c06fb2bfcdb5113f9b28f05050fe56f10152fda19dbf05a9616",
+      "sourceSha256": "9155c1ba6319485305cc32d8dbb4ae346160c21add13e7f7ecb0119f76a5d481",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 229,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg105",
+      "sha256": "76fdd6e0b731c8005b2f542af87f945e91c92efd1303c34f97cc6650df88f207",
+      "sourceSha256": "8dac5f20e506b231545694df2e67956652f4950709afbf32b00019ebc9b03c60",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 264,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg106",
+      "sha256": "ae22b16b42c83a62e0f87f230491f607f8c776541ccc38c1517b885da88f3451",
+      "sourceSha256": "f82600d650225dad0fbb88a0a508fe17fab12d9d183ac93d7746a955f8ea7b8c",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 133,
+      "insertedHolds": 1,
+      "repaired": true,
+      "movie": "mbg107",
+      "sha256": "26e5f24489bdb30652c6ea4167f8d0970e61995d9b0eddf7b664c686b3ea99b4",
+      "sourceSha256": "7431a538835dcf93e08fbb8d35e420a13b9ef96e5c79ab86c9e5861fece8a5f9",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 240,
+      "insertedHolds": 13,
+      "repaired": true,
+      "movie": "mbg108",
+      "sha256": "de47d537881de56a93e2ee14a5006b9d5bf0133952093cec75a7bf96b181bc1e",
+      "sourceSha256": "fb97cdc29f50c66a194f693881d48ff4643303c866712ceb9c91661de7e7ec09",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 360,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg109",
+      "sha256": "7eaf25a53604c7e23360cde2d9bc82a37ea085dab9c6cf403553207d49fe95f3",
+      "sourceSha256": "81aef1b0f3f515c67c6899cf55f6f7ce362d00f3fb6c6b67ef43dc3107cba728",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 195,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg110",
+      "sha256": "f5a65c1edd280a8791752c083ead4df92177332df97d0212a96c338fa3d0cfe0",
+      "sourceSha256": "bd163d8fdc8305c867f5fee3975fdea178ab93ff8161f1885fec6eeee8c8404e",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 228,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg111",
+      "sha256": "5f4aa1a3863a48833a3a397de80079418ad20bcc9a5494492c812b4104427605",
+      "sourceSha256": "88d2ad913d40409747cfab8755b033d8f45c668ff08e4b09b21e729918939641",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 120,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg112",
+      "sha256": "8e427fc3e6748b03f4150cc0d680aa266eecfc9df2c04e46f6ba946b79adcdd1",
+      "sourceSha256": "d4b3ea6a6f79a1173055d335eb09dd5ea8bbec6ec84a31e203831ef3c6ab24ba",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 144,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg113",
+      "sha256": "c4857ecc15552af6db9875568bff234662a597d0f9affd9a4bf4ff3cf68287e5",
+      "sourceSha256": "767754658a6a0cf0e76a775b435b2c52ad18dc3288a97c39d9ad2bc88b0627bc",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 90,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg114",
+      "sha256": "e83539917550cf2d8868553a2c71ba2b919647ee50d3808519c89666a373c756",
+      "sourceSha256": "5b7120a471e56e4d001fade0f36841cb40115bf0de76eecb3e2fe40166cad4f4",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 330,
+      "insertedHolds": 16,
+      "repaired": true,
+      "movie": "mbg115",
+      "sha256": "397cac358bfb30189a57fcea3352fcce9f436773e55685090a3d9441f3dbb7c5",
+      "sourceSha256": "8801e5fb309b86f0f74c6d9bbcd1733faa6741810d6b27cac7f33d2cfbc67dd8",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 1200,
+      "insertedHolds": 7,
+      "repaired": true,
+      "movie": "mbg116",
+      "sha256": "d62ee87de323ae017d80271f3752735921b14c24f5d522a0de1193079be568ef",
+      "sourceSha256": "048c39f6fb046a6b8aca3715df96826171fb58912d88de7a05d572742901e983",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 180,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg117",
+      "sha256": "1320533db8ea216a53ad2bcc2af89e50d42881b3a4b26497778543f5a1b2921e",
+      "sourceSha256": "8e558360b74c3e344ac28a3587b667e7e7df194d8a5e09a029c7c6d310b36ad4",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 225,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg118",
+      "sha256": "d91e7945e04446ebf63bc953f29db4ebbb5c47d8143699c0244d6481981db448",
+      "sourceSha256": "0088af63ac0e8020d1f712c925458794b4bd959021c034f224362d2d9035ed14",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    },
+    {
+      "frames": 64,
+      "insertedHolds": 0,
+      "repaired": false,
+      "movie": "mbg119",
+      "sha256": "19d39771d8a34c2b721c0c27c268eed223d167ce6cefd55d5ae780c6107e382f",
+      "sourceSha256": "1272d90b2bd8be11ca50b8ce2ee77ebacd279ebde8d11310e9fddc0d04cbee3f",
+      "picture": [
+        1365,
+        1024
+      ],
+      "codedFrame": [
+        1376,
+        1024
+      ],
+      "nativeDecodeErrors": 0
+    }
+  ],
+  "visualApproval": false,
+  "status": "HOLD: sampled native-decoded depth frames contain visible block corruption; timing repair does not fix image data.",
+  "checkedOn": "2026-12-08"
+}

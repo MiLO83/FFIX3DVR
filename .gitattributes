@@ -1,1 +1,4 @@
 artifacts/memoria-mod/FF9DepthVR/StreamingAssets/Data/FF9DepthVR/fmv-depth/**/*.bytes filter=lfs diff=lfs merge=lfs -text
+
+# Unified diffs require a single-space prefix on blank context lines.
+memoria-patch-source/*.patch whitespace=-blank-at-eol
