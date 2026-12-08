@@ -210,7 +210,7 @@ namespace Memoria.FF9DepthVR
         internal static Single MoviePlateDistance => 2f;
         internal static Single MovieStandaloneDepthScale => 0.06f;
         private static readonly Boolean EnableFieldMovieDepthPlate = false;
-        // This release retains FMV depth assets for repair, but never decodes
+        // This release excludes inactive FMV depth assets and never decodes
         // them for playback. Native color movies are duplicated into both eyes.
         internal static readonly Boolean NativeMoviePlaybackOnly = true;
         private const Single ControllerLookDeadzone = 0.18f;

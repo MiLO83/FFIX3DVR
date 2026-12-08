@@ -12,7 +12,7 @@ The reconstructed diff adds the renderer compile entry and hooks in the same nin
 
 All runtime behavior is now gated by `FF9DepthVR` membership in Memoria's enabled mod list plus a valid scene manifest. Disable the mod and restart for stock behavior; the engine-hook code may remain compiled in. A missing/invalid pack never enables stereo or claims the stock hotkeys. This supports a normal mod toggle but does not make the renderer loadable as a stock Memoria script DLL.
 
-The Canary installer generates a new IPS delta against the exact official Canary 2026-12-06 runtime and bundles its patcher. Release scope is field 3D with native FMVs duplicated into both eyes; FMV depth assets are retained but inactive; see the root README and `fmv-validation-2026-12-08.json`. The old patches retain their historical hashes and must not be treated as compatible with current Memoria. Full gameplay validation remains pending.
+The Canary installer generates a new IPS delta against the exact official Canary 2026-12-06 runtime and bundles its patcher. Release scope is field 3D with native FMVs duplicated into both eyes; FMV depth assets are preserved separately and excluded from the installer; see the root README and `fmv-validation-2026-12-08.json`. The old patches retain their historical hashes and must not be treated as compatible with current Memoria. Full gameplay validation remains pending.
 
 ---
 
