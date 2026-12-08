@@ -1,5 +1,3 @@
-> **Known display issue — investigation ongoing (2026-12-08):** A Steam installation testing this release shows a white screen at the title menu and during opening movies. The issue also occurred after substituting the unmodified bundled Canary runtime; the cause has not yet been isolated. A Direct3D 11 comparison produced a magenta display and is not a confirmed workaround. This installer has not passed in-game validation. We recommend waiting for a verified fix before installing. Existing backups and release assets remain available.
-
 # FFIX3DVR
 
 https://youtu.be/EIp4YJxWL2s
