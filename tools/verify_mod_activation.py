@@ -10,7 +10,7 @@ import tempfile
 
 source = (Path(__file__).resolve().parents[1] / 'memoria-patch-source/FF9DepthVRFieldRenderer.cs').read_text()
 start = source.index('        private static Boolean? _enabled;')
-end = source.index('        public static Vector2 RemapSbsPointerPosition', start)
+end = source.index('        private static Boolean VerifySupportedGameBinaries()', start)
 gate = source[start:end]
 harness = r'''
 using System;
@@ -21,6 +21,8 @@ static class ActivationTest {
     static Dictionary<string, int> ScenesByMapName = new Dictionary<string, int>();
     static int manifestReads;
     static int scenario;
+    static bool binariesValid = true;
+    static bool VerifySupportedGameBinaries() { return binariesValid; }
     static void EnsureManifestLoaded() {
         manifestReads++;
         if (scenario == 2) { ScenesByMapName["partial"] = 1; throw new Exception("bad manifest"); }
@@ -43,6 +45,10 @@ __GATE__
         Check("enabled with malformed pack", new[] { "FF9DepthVR" }, 2, false, 1);
         Check("enabled with valid pack", new[] { "MoguriFiles", "FF9DepthVR" }, 1, true, 1);
         Check("case and trailing separator", new[] { "ff9depthvr\\" }, 1, true, 1);
+        binariesValid = false;
+        Check("modified game binaries disable mod", new[] { "FF9DepthVR" }, 1, false, 0);
+        binariesValid = true;
+        Check("supported game permits Memoria mod", new[] { "FF9DepthVR" }, 1, true, 1);
         Configuration.Mod.FolderNames = new string[0];
         if (!IsEnabled) throw new Exception("activation changed without restart");
         Console.WriteLine("PASS: activation remains fixed until restart");

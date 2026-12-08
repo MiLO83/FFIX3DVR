@@ -5,6 +5,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using Assets.Sources.Graphics.Movie;
 using Memoria.Prime;
@@ -59,6 +60,8 @@ namespace Memoria.FF9DepthVR
                     }
                     if (!listed)
                         return false;
+                    if (!VerifySupportedGameBinaries())
+                        return false;
                     EnsureManifestLoaded();
                     _enabled = ScenesByMapName.Count > 0;
                     return _enabled.Value;
@@ -70,6 +73,46 @@ namespace Memoria.FF9DepthVR
                     return false;
                 }
             }
+        }
+
+        private static Boolean VerifySupportedGameBinaries()
+        {
+            try
+            {
+                String gameRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+                if (!VerifyGameBinary(Path.Combine(gameRoot, "x64/FF9.exe"), "aedfd04154bfe2555fa07753e5c8caae3a57d7adba48e737c6859a2f3880d1bd"))
+                    return false;
+                if (!VerifyGameBinary(Path.Combine(gameRoot, "x64/steam_api64.dll"), "e61f3a4c3833ce48629d48d655c124f0ed552198d5a6cf82eb2f431688c00d2a"))
+                    return false;
+                if (!VerifyGameBinary(Path.Combine(gameRoot, "x64/FF9_Data/Plugins/steam_api.dll"), "7cc4c0c0d49389630516a1ecb8107e89f61b6ce3a72a41bbde1042b85abdfcdd"))
+                    return false;
+                if (!VerifyGameBinary(Path.Combine(gameRoot, "x64/FF9_Data/Plugins/steam_api64.dll"), "e61f3a4c3833ce48629d48d655c124f0ed552198d5a6cf82eb2f431688c00d2a"))
+                    return false;
+                if (!VerifyGameBinary(Path.Combine(gameRoot, "x64/FF9_Data/Plugins/steamwrapper.dll"), "008056655bdf7d7dcd20a19be658985e5819a7c9930ba8d30cdad593a493301e"))
+                    return false;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Message("[FF9DepthVR] Game binary verification failed; mod disabled: " + ex.Message);
+                return false;
+            }
+        }
+
+        private static Boolean VerifyGameBinary(String path, String expected)
+        {
+            if (File.Exists(path))
+            {
+                using (SHA256 algorithm = SHA256.Create())
+                using (FileStream input = File.OpenRead(path))
+                {
+                    String actual = BitConverter.ToString(algorithm.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
+                    if (String.Equals(actual, expected, StringComparison.Ordinal))
+                        return true;
+                }
+            }
+            Log.Message("[FF9DepthVR] Unsupported or modified game binary; mod disabled: " + path + ". Verify game files through Steam, then reinstall the bundled Memoria/FFIX3DVR.");
+            return false;
         }
 
         public static Vector2 RemapSbsPointerPosition(Vector2 position)
@@ -167,6 +210,9 @@ namespace Memoria.FF9DepthVR
         internal static Single MoviePlateDistance => 2f;
         internal static Single MovieStandaloneDepthScale => 0.06f;
         private static readonly Boolean EnableFieldMovieDepthPlate = false;
+        // This release retains FMV depth assets for repair, but never decodes
+        // them for playback. Native color movies are duplicated into both eyes.
+        internal static readonly Boolean NativeMoviePlaybackOnly = true;
         private const Single ControllerLookDeadzone = 0.18f;
         private const Single ControllerLookMouseWakePixels = 2f;
 
@@ -409,6 +455,11 @@ namespace Memoria.FF9DepthVR
 
         internal static void BeginFieldMoviePlate(global::FieldMap fieldMap, MovieMaterial movieMaterial, GameObject nativeMoviePlane)
         {
+            if (NativeMoviePlaybackOnly)
+            {
+                BeginNativeMoviePlayback(fieldMap, movieMaterial);
+                return;
+            }
             if (fieldMap == null)
             {
                 Log.Message("[FF9DepthVR] Field movie BGPlate skipped: no active FieldMap.");
@@ -463,6 +514,12 @@ namespace Memoria.FF9DepthVR
                 return;
             }
 
+            if (NativeMoviePlaybackOnly)
+            {
+                BeginNativeMoviePlayback(fieldMap, movieMaterial);
+                return;
+            }
+
             if (fieldMap != null && HasDepthReplacement(fieldMap) && IsFieldMovieKey(movieMaterial.movieKey))
             {
                 BeginFieldMoviePlate(fieldMap, movieMaterial, nativeMoviePlane);
@@ -493,6 +550,19 @@ namespace Memoria.FF9DepthVR
             _activeMovieFieldMap = null;
             _activeMoviePlate = moviePlate;
             moviePlate.InitializeStandalone(movieMaterial, nativeMoviePlane, movieCamera);
+        }
+
+        private static void BeginNativeMoviePlayback(global::FieldMap fieldMap, MovieMaterial movieMaterial)
+        {
+            EndFieldMoviePlate(_activeMovieFieldMap);
+            _activeMovieFieldMap = fieldMap;
+            // Leave the native movie plane/material/scale untouched. Its camera
+            // is copied into both eye viewports by FF9DepthVRMovieSbsStereo.
+            // Hide the still field replacement so it cannot cover a field FMV.
+            if (fieldMap != null)
+                SetDepthReplacementVisible(fieldMap, false);
+            Log.Message("[FF9DepthVR] Native movie playback in both SBS eyes; depth disabled: " +
+                (movieMaterial != null ? movieMaterial.movieKey : "unknown"));
         }
 
         internal static void EndFieldMoviePlate(global::FieldMap fieldMap)
@@ -4278,6 +4348,10 @@ namespace Memoria.FF9DepthVR
         private void OnDisable()
         {
             RestoreMainCamera();
+            if (_leftCamera != null)
+                _leftCamera.enabled = false;
+            if (_rightCamera != null)
+                _rightCamera.enabled = false;
         }
 
         private void OnDestroy()
@@ -4363,6 +4437,14 @@ namespace Memoria.FF9DepthVR
             if (_aspectController != null && _aspectController.enabled)
                 _aspectController.enabled = false;
 
+            if (FF9DepthVRFieldRenderer.NativeMoviePlaybackOnly)
+            {
+                CopyNativeMovieEye(_leftCamera, false);
+                CopyNativeMovieEye(_rightCamera, true);
+                _mainCamera.enabled = false;
+                return;
+            }
+
             Single aspect = GetRenderAspect(_mainCamera);
             Vector3 right = _baseRotation * Vector3.right;
             Vector3 up = _baseRotation * Vector3.up;
@@ -4392,6 +4474,28 @@ namespace Memoria.FF9DepthVR
             _rightCamera.transform.position = rightEye;
             _rightCamera.transform.rotation = Quaternion.LookRotation((target - rightEye).normalized, up);
             _rightCamera.transform.localScale = _baseScale;
+        }
+
+        internal static Rect NativeMovieEyeRect(Rect source, Boolean rightEye)
+        {
+            return new Rect(source.x * 0.5f + (rightEye ? 0.5f : 0f), source.y,
+                source.width * 0.5f, source.height);
+        }
+
+        private void CopyNativeMovieEye(Camera eye, Boolean rightEye)
+        {
+            eye.CopyFrom(_mainCamera);
+            eye.rect = NativeMovieEyeRect(_mainRect, rightEye);
+            // Preserve full-frame projection in each half. Recalculating aspect
+            // or offsetting/toeing-in eyes would crop or distort a flat movie.
+            eye.aspect = _mainAspect;
+            eye.projectionMatrix = _mainCamera.projectionMatrix;
+            eye.depth = _mainCamera.depth + (rightEye ? 0.01f : 0f);
+            eye.cullingMask |= _extraCullingMask;
+            eye.transform.position = _basePosition;
+            eye.transform.rotation = _baseRotation;
+            eye.transform.localScale = _baseScale;
+            eye.enabled = _mainCameraWasEnabled;
         }
 
         private void RestoreMainCamera()

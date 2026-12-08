@@ -4,23 +4,25 @@ https://youtu.be/EIp4YJxWL2s
 
 FFIX3DVR is a depth-map dataset and experimental 3D/VR research project for Final Fantasy IX.
 
-The current public handoff is **data only**: generated field and FMV depth assets plus camera/walkmesh metadata. The previous Memoria runtime mod/engine patch experiment is paused because the SBS/field/FMV renderer is not stable enough to recommend as a public gameplay install.
+The experimental Windows installer includes pinned Memoria Canary, the field 3D runtime, and the complete depth dataset. Native FMVs are duplicated into both SBS eyes; FMV depth displacement is disabled while decoded-image artifacts are investigated.
+
+[Download the Canary installer prerelease](https://github.com/MiLO83/FFIX3DVR/releases/tag/v0.3.0-preview.1). Extract the entire ZIP and run `Install-FFIX3DVR.cmd` with the game and launcher closed. For another location, run `Install-FFIX3DVR.cmd -GamePath "C:\your\FINAL FANTASY IX"`. Installation enables the mod and disables automatic Memoria update checks.
 
 ## Memoria source update (2026-12-08)
 
-The experimental runtime integration has been reconstructed and compile-checked against **Memoria v2026.11.09** and the **2026-12-06 canary**. See [source preparation and verification](memoria-patch-source/README.md) and the [updated comparison](docs/memoria-stock-vs-ffix3dvr-annotated-comparison.md). This is a source compatibility update, not a gameplay-validated runtime release; the public dataset below remains data only.
+The experimental runtime integration has been reconstructed and compile-checked against **Memoria v2026.11.09** and the **2026-12-06 canary**. See [source preparation and verification](memoria-patch-source/README.md) and the [updated comparison](docs/memoria-stock-vs-ffix3dvr-annotated-comparison.md). The installer is an experimental prerelease; in-game validation remains pending. The separate dataset below remains available.
 
 The runtime hooks now activate only when **FF9DepthVR is enabled in Memoria's mod list and a valid depth manifest is available**. Disable the mod and restart to use stock rendering and controls. Assets stay in the normal `FF9DepthVR/StreamingAssets/Data/FF9DepthVR/` mod folder. The engine hooks still require a custom Memoria build; stock Memoria does not expose all the required rendering hooks to script DLL mods.
 
 The historical `runtime-patch/*.ips` files are **not** updates for these Memoria versions. Do not use them to install this source update.
 
-## Installer candidate and FMV release hold
+## Canary installer
 
-A Windows installer candidate now bundles all **674 field depth maps**, camera/walkmesh metadata, and **60 FMV depth streams**. It bootstraps pinned official Memoria v2026.11.09 for a recognized stock game, applies a hash-checked runtime delta, enables FF9DepthVR, preserves other mod settings, and turns automatic Memoria version checks off. Existing runtime/config/mod files are backed up, with rollback on installation failure. Installer sources are in `installer/`; the package builder is `tools/package_installer.py`.
+The installer bundles the complete official **Memoria Canary 2026-12-06** patcher (source `8886a2339de5c2c489ed5f1bcf90efdcad92c8f5`), all **674 field depth maps**, camera/walkmesh metadata, and **60 FMV depth streams**. It bootstraps a recognized stock game or official Memoria v2026.11.09 without downloading dependencies, applies a hash-checked runtime delta, enables FF9DepthVR, preserves other mod settings, and turns automatic Memoria version checks off. Matching Canary installs are reused; unknown runtimes are rejected. Installer and runtime check the supported Steam executable and Steam library fingerprints, rejecting changed or missing files while allowing Memoria and normal mod assets. This is a binary-integrity check, not proof of ownership; unsupported legitimate game revisions may also be rejected. The FF9DepthVR stage backs up runtime/config/mod files and rolls back on failure; the official Canary bootstrap uses upstream's own backups.
 
-**The runtime release is on hold after the December 8 FMV check.** Representative native-decoded FMV depth pictures contain block corruption. Correct orientation, successful decoding, and matching durations do not establish usable depth images. The picture-area sampling now crops codec padding and performs the same single vertical flip as Memoria's color-video path; alpha-only luminance conversion is explicit. Separately, lossless timeline repair restores 262 omitted held frames across 10 streams. This repairs timing, not image corruption. The [validation report](docs/fmv-validation-2026-12-08.json) records all 60 streams and explicitly withholds visual approval.
+Normal movie playback is copied into both SBS eye viewports with matching projection and pose. The supplied FMV depth streams are retained but are not decoded or used for displacement. Sample depth-video decodes showed block artifacts; the cause and condition of the unavailable original PNG renders remain unconfirmed. Timeline repair restores 262 omitted held frames across 10 streams but does not address image artifacts. The [validation report](docs/fmv-validation-2026-12-08.json) records the audit separately from this approved native-FMV release scope.
 
-No installer candidate should be promoted to a verified runtime release until clean FMV depth frames can be rebuilt, or a field-only release with native FMV fallback is deliberately selected. Generated candidates remain local under ignored `dist/`; they are not a new GitHub runtime release.
+Installer sources are in `installer/`; the package builder is `tools/package_installer.py`. F9 cycles the view. Disable FF9DepthVR in Memoria's mod manager and restart to return to stock rendering. Compilation and automated installer/camera tests are complete; gameplay, movie transitions and headset presentation still need in-game validation.
 
 ## Current Public Package
 
@@ -87,7 +89,7 @@ The earlier FF9DepthVR runtime work explored:
 - Mouse/right-stick/head-tracking style camera look.
 - Experimental FMV depth playback.
 
-That runtime branch proved the idea is possible, but it also exposed unstable edge cases around field masks, actor compositing, FMV field transitions, SBS camera state, and Memoria version compatibility. For now, the useful artifact is the generated depth dataset.
+That runtime branch proved the idea is possible, but it also exposed unstable edge cases around field masks, actor compositing, FMV field transitions, SBS camera state, and Memoria version compatibility. The new Canary installer remains experimental; these areas still require gameplay validation.
 
 ## Implementation Notes
 

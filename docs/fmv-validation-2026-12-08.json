@@ -1023,6 +1023,8 @@
     }
   ],
   "visualApproval": false,
-  "status": "HOLD: sampled native-decoded depth frames contain visible block corruption; timing repair does not fix image data.",
-  "checkedOn": "2026-12-08"
+  "status": "FMV depth visual approval withheld: sampled decoded videos contain block artifacts; cause and original PNG condition unconfirmed. Release uses native movies in both eyes without depth displacement.",
+  "checkedOn": "2026-12-08",
+  "runtimeReleaseScope": "field-3D/native-FMV-both-eyes",
+  "fmvDepthEnabled": false
 }

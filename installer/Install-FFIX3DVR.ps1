@@ -53,10 +53,16 @@ function Resolve-Game {
 
 $package = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'package.json') -Raw | ConvertFrom-Json
 $game = Resolve-Game
+foreach ($binary in $package.gameBinaries) {
+    $path = Join-Path $game $binary.path
+    if (-not (Test-Path -LiteralPath $path) -or (Get-Hash $path) -ne $binary.sha256) {
+        throw "Unsupported or modified game binary: $($binary.path). Verify game files through Steam, then reinstall. Memoria/mod assets are allowed. No files changed."
+    }
+}
 $dll = Join-Path $game 'x64\FF9_Data\Managed\Assembly-CSharp.dll'
 if (-not (Test-Path -LiteralPath $dll)) { throw "Missing game assembly: $dll" }
 $currentHash = Get-Hash $dll
-$bootstrap = $currentHash -eq $package.vanillaSha256
+$bootstrap = ($currentHash -eq $package.vanillaSha256) -or ($package.bootstrapHashes -contains $currentHash)
 if (-not $bootstrap -and $currentHash -ne $package.baseSha256 -and $currentHash -ne $package.targetSha256) {
     throw "Unsupported Assembly-CSharp.dll ($currentHash). Install Memoria $($package.memoriaVersion) first. No files changed."
 }
@@ -74,7 +80,7 @@ foreach ($entry in $package.files) {
 }
 if ($WhatIf) {
     Write-Host "Verified. Would install to: $game"
-    if ($bootstrap) { Write-Host "Would download and install pinned Memoria $($package.memoriaVersion)." }
+    if ($bootstrap) { Write-Host "Would install bundled pinned Memoria $($package.memoriaVersion)." }
     Write-Host 'Would back up runtime/config/mod, install the depth pack, enable FF9DepthVR, and disable automatic Memoria update checks.'
     return
 }
@@ -83,13 +89,12 @@ if ($bootstrap) {
     if (-not $MemoriaPatcher) {
         $cache = Join-Path $env:TEMP 'FFIX3DVR-downloads'
         New-Item -ItemType Directory -Force -Path $cache | Out-Null
-        $MemoriaPatcher = Join-Path $cache 'Memoria-v2026.11.09.exe'
+        $MemoriaPatcher = Join-Path $cache ('Memoria-' + $package.patcherSha256.Substring(0,16) + '.exe')
         if (-not (Test-Path -LiteralPath $MemoriaPatcher) -or (Get-Hash $MemoriaPatcher) -ne $package.patcherSha256) {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            Write-Host 'Downloading pinned official Memoria installer...'
-            Invoke-WebRequest -UseBasicParsing -Uri $package.patcherUrl -OutFile ($MemoriaPatcher + '.download')
-            if ((Get-Hash ($MemoriaPatcher + '.download')) -ne $package.patcherSha256) { throw 'Memoria installer download hash mismatch.' }
-            Move-Item -LiteralPath ($MemoriaPatcher + '.download') -Destination $MemoriaPatcher -Force
+            $bundled = Join-Path $PSScriptRoot $package.bundledPatcher
+            if (-not (Test-Path -LiteralPath $bundled) -or (Get-Hash $bundled) -ne $package.patcherSha256) { throw 'Bundled Memoria patcher missing or damaged.' }
+            # Execute from Windows-local cache even when the archive is on a WSL/network path.
+            Copy-Item -LiteralPath $bundled -Destination $MemoriaPatcher -Force
         }
     }
     if ((Get-Hash $MemoriaPatcher) -ne $package.patcherSha256) { throw 'Incorrect Memoria installer version/hash.' }
